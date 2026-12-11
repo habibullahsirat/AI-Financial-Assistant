@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { changeRecurringStatusAction, recordOccurrenceAction, skipOccurrenceAction } from "@/app/actions/recurring";
+import { requireFinanceUser } from "@/lib/finance/context";
+import { formatBdt } from "@/lib/finance/money.mjs";
+import { formatCalendarDate } from "@/lib/finance/dates";
+import { getRecurringRule } from "@/lib/recurring/service";
+
+export default async function RecurringDetailPage({ params, searchParams }: { params: Promise<{ ruleId: string }>; searchParams: Promise<{ updated?: string }> }) {
+  await connection();
+  const user = await requireFinanceUser();
+  const [{ ruleId }, query] = await Promise.all([params, searchParams]);
+  const rule = await getRecurringRule(user.id, ruleId);
+  if (!rule) notFound();
+  return <div className="page-content wide-content"><p className="eyebrow"><span className="eyebrow-dot" />RECURRING SCHEDULE</p><div className="page-heading-row"><div><h1>{rule.name}</h1><p className="page-description">{rule.category.name} · {rule.type === "INCOME" ? "Income" : "Expense"} · {rule.frequency.toLowerCase()} · {formatBdt(rule.amount.toFixed(2))}</p></div><span className={`recurring-status ${rule.status.toLowerCase()}`}>{rule.status.toLowerCase()}</span></div>
+    {query.updated && <p className="form-message" role="status">Schedule updated.</p>}
+    <section className="widget-card recurring-detail-card"><dl><div><dt>Starts</dt><dd>{formatCalendarDate(rule.startDate)}</dd></div><div><dt>Next occurrence</dt><dd>{rule.nextOccurrenceDate ? formatCalendarDate(rule.nextOccurrenceDate) : "None scheduled"}</dd></div><div><dt>End date</dt><dd>{rule.endDate ? formatCalendarDate(rule.endDate) : "No end date"}</dd></div><div><dt>Maximum count</dt><dd>{rule.maxOccurrences ?? "No limit"}</dd></div></dl><div className="detail-actions"><Link className="button button-small" href={`/dashboard/recurring/${rule.id}/edit`}>Edit schedule</Link>{rule.status === "ACTIVE" && <form action={changeRecurringStatusAction}><input type="hidden" name="ruleId" value={rule.id} /><input type="hidden" name="status" value="PAUSED" /><button className="button button-small" type="submit">Pause</button></form>}{rule.status === "PAUSED" && <form action={changeRecurringStatusAction}><input type="hidden" name="ruleId" value={rule.id} /><input type="hidden" name="status" value="ACTIVE" /><button className="button button-small" type="submit">Resume</button></form>}{["ACTIVE", "PAUSED"].includes(rule.status) && <form action={changeRecurringStatusAction}><input type="hidden" name="ruleId" value={rule.id} /><input type="hidden" name="status" value="CANCELLED" /><button className="text-danger" type="submit">Cancel schedule</button></form>}</div></section>
+    <section className="widget-card recurring-history"><div className="widget-heading"><div><span className="summary-label">AUDIT HISTORY</span><h2>Occurrences</h2></div></div>{!rule.occurrences.length ? <p className="muted-empty">No occurrences prepared yet. Due schedules are materialized from the recurring overview.</p> : <div className="recurring-list">{rule.occurrences.map((occurrence) => <article className="recurring-row" key={occurrence.id}><div><strong>{formatCalendarDate(occurrence.scheduledDate)}</strong><span>{occurrence.status === "PROCESSED" && occurrence.transaction ? <Link className="table-action" href={`/dashboard/transactions/${occurrence.transaction.id}`}>View recorded transaction</Link> : occurrence.status.toLowerCase()}</span></div><span className={`recurring-status ${occurrence.status.toLowerCase()}`}>{occurrence.status.toLowerCase()}</span>{occurrence.status === "SCHEDULED" && rule.status === "ACTIVE" && <div className="recurring-controls"><form action={recordOccurrenceAction}><input type="hidden" name="occurrenceId" value={occurrence.id} /><button className="button button-small" type="submit">{rule.type === "INCOME" ? "Record received" : "Record paid"}</button></form><form action={skipOccurrenceAction}><input type="hidden" name="occurrenceId" value={occurrence.id} /><button className="text-danger" type="submit">Skip</button></form></div>}{occurrence.status === "SCHEDULED" && rule.status === "PAUSED" && <span className="muted-empty">Resume the schedule to record.</span>}</article>)}</div>}</section>
+  </div>;
+}

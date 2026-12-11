@@ -1,0 +1,24 @@
+.recurring-form { max-width: 900px; margin-top: 26px; display: grid; gap: 18px; }
+.recurring-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.recurring-checkbox { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #52665e; font-size: 12px; }
+.recurring-checkbox input { accent-color: var(--green); width: 16px; height: 16px; }
+.recurring-due, .recurring-rules, .recurring-history, .recurring-detail-card { margin-top: 25px; }
+.recurring-list { display: grid; }
+.recurring-row { display: grid; grid-template-columns: minmax(190px, 1fr) auto auto; align-items: center; gap: 16px; padding: 15px 17px; border-top: 1px solid #edf0eb; color: #455d4f; font-size: 12px; }
+.recurring-row > div:first-child { display: grid; gap: 5px; }
+.recurring-row > div:first-child > span { color: #819086; font-size: 10px; }
+.recurring-row > strong { white-space: nowrap; color: #344d3f; }
+.recurring-rule-row:hover { background: #fafbf8; }
+.recurring-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.recurring-controls .button { white-space: nowrap; }
+.recurring-status { justify-self: start; border-radius: 20px; padding: 5px 9px; background: #eef2ed; color: #607268; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.recurring-status.active, .recurring-status.processed { background: #e6f2e9; color: #27684f; }
+.recurring-status.paused, .recurring-status.scheduled { background: #fff4df; color: #886421; }
+.recurring-status.cancelled, .recurring-status.skipped { background: #f4ece9; color: #8e594d; }
+.recurring-detail-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; }
+.recurring-detail-card dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 2px; border-bottom: 1px solid #edf0eb; }
+.recurring-detail-card dt { color: #829087; font-size: 11px; }.recurring-detail-card dd { margin: 0; color: #304b3d; font-size: 11px; font-weight: 650; text-align: right; }
+.recurring-detail-card .detail-actions { margin-top: 18px; }
+.recurring-expectation-note { margin: -8px 0 12px; color: #849087; font-size: 10px; }
+.recurring-dashboard .recurring-row { padding-inline: 0; }
+@media (max-width: 720px) { .recurring-row { grid-template-columns: 1fr auto; gap: 10px; padding: 13px 12px; }.recurring-row > strong { justify-self: end; }.recurring-row > .recurring-status { grid-column: 1; grid-row: 2; }.recurring-controls { grid-column: 1/-1; justify-content: flex-start; }.recurring-row.recurring-rule-row { grid-template-columns: 1fr auto; }.recurring-form-grid, .recurring-detail-card dl { grid-template-columns: 1fr; } }
