@@ -1,4 +1,4 @@
-# FinTrack — Personal Finance Management
+# AI Assisted Personal Finance Management
 
 FinTrack is a personal finance web application for organizing income, expenses, spending limits, expected recurring activity, reports, and savings goals. It is designed for individuals who want a clear record of their finances without connecting a bank account or confusing planned activity with transactions that actually happened.
 
@@ -170,20 +170,20 @@ When a target date remains and the target is not met, the required daily contrib
 
 Versions below are the versions currently resolved by the committed npm lockfile / installed project at the time this README was updated. The manifest may use compatible version ranges for dependencies marked with `*`.
 
-| Technology | Resolved version | Purpose |
-| --- | ---: | --- |
-| Next.js | 16.4.3 | App Router, server rendering, route handlers, Server Actions, and production server. |
-| React / React DOM | 19.3.0 | UI rendering and interactive form components. |
-| TypeScript | 5.9.3* | Static type checking. |
-| Tailwind CSS / PostCSS plugin | 4.3.3* | CSS processing and theme integration; most UI styling is authored in CSS. |
-| Prisma CLI | 7.10.1* | Schema validation, client generation, and PostgreSQL migrations. |
-| Prisma Client / PostgreSQL adapter | 7.10.0* | Typed database access through the `pg` driver adapter. |
-| PostgreSQL driver (`pg`) | 8.23.1* | PostgreSQL connections used by Prisma's adapter. |
-| Supabase JS | 2.118.0* | Supabase Auth client. |
-| Supabase SSR | 0.12.7* | Server/client authentication cookies and session integration. |
-| `@google/genai` | 3.9.0* | Official Google GenAI JavaScript SDK, used through the Interactions API. |
-| Node.js test runner | Node built-in | Unit tests in `tests/*.test.mjs`. |
-| ESLint | 9.39.5* | Linting via the Next.js ESLint configuration. |
+| Technology                         | Resolved version | Purpose                                                                              |
+| ---------------------------------- | ---------------: | ------------------------------------------------------------------------------------ |
+| Next.js                            |           16.4.3 | App Router, server rendering, route handlers, Server Actions, and production server. |
+| React / React DOM                  |           19.3.0 | UI rendering and interactive form components.                                        |
+| TypeScript                         |          5.9.3\* | Static type checking.                                                                |
+| Tailwind CSS / PostCSS plugin      |          4.3.3\* | CSS processing and theme integration; most UI styling is authored in CSS.            |
+| Prisma CLI                         |         7.10.1\* | Schema validation, client generation, and PostgreSQL migrations.                     |
+| Prisma Client / PostgreSQL adapter |         7.10.0\* | Typed database access through the `pg` driver adapter.                               |
+| PostgreSQL driver (`pg`)           |         8.23.1\* | PostgreSQL connections used by Prisma's adapter.                                     |
+| Supabase JS                        |        2.118.0\* | Supabase Auth client.                                                                |
+| Supabase SSR                       |         0.12.7\* | Server/client authentication cookies and session integration.                        |
+| `@google/genai`                    |          3.9.0\* | Official Google GenAI JavaScript SDK, used through the Interactions API.             |
+| Node.js test runner                |    Node built-in | Unit tests in `tests/*.test.mjs`.                                                    |
+| ESLint                             |         9.39.5\* | Linting via the Next.js ESLint configuration.                                        |
 
 `*` The exact version is the currently locked/resolved version; `package.json` declares a compatible range for this package.
 
@@ -275,18 +275,18 @@ A local PostgreSQL installation is not required when using the Supabase database
 
 Copy `.env.example` to `.env.local` and fill in the values appropriate for your own Supabase project. Do not share or commit `.env.local`.
 
-| Variable | Required | Exposure | Purpose |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes for Auth | Public | Supabase project URL used by browser and server clients and CSP `connect-src`. HTTPS is required outside localhost. |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes for Auth | Public | Supabase publishable key or legacy anon key. Never use a service-role or secret key here. |
-| `DATABASE_URL` | Yes for financial database access | Server-only secret | PostgreSQL runtime connection used by Prisma's `pg` adapter. |
-| `DIRECT_URL` | Yes for Prisma migration/status commands | Server-only secret | Direct PostgreSQL connection used by Prisma CLI. |
-| `SHADOW_DATABASE_URL` | Optional | Server-only secret | Separate shadow database for `prisma migrate dev` if the configured role cannot create a temporary database. Never use the main database as the shadow database. |
-| `APP_URL` | Required in production; optional locally | Public origin, not a credential | Origin used to build email confirmation and password recovery callbacks. Local development defaults to `http://localhost:3000`. Production must use the app's HTTPS origin. |
-| `RECURRING_JOB_SECRET` | Only for an external scheduler | Server-only secret | Bearer credential for `POST /api/cron/recurring`; must be at least 32 characters. No scheduler is configured by this repository. |
-| `GEMINI_API_KEY` | Yes to use FinTrack AI | Server-only secret | API key created in Google AI Studio. Never add a `NEXT_PUBLIC_` prefix. |
-| `GEMINI_MODEL` | Yes to use FinTrack AI | Server-only configuration | Gemini text model ID enabled for your project (for example, `gemini-2.5-flash-lite`). Model availability and quotas can change. |
-| `GEMINI_PAID_TIER_CONFIRMED` | Yes to use FinTrack AI | Server-only deployment flag | Set to `true` only when the Gemini API project has an active Cloud Billing account and uses Paid Services. Unpaid quota is blocked for financial data. |
+| Variable                               | Required                                 | Exposure                        | Purpose                                                                                                                                                                     |
+| -------------------------------------- | ---------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes for Auth                             | Public                          | Supabase project URL used by browser and server clients and CSP `connect-src`. HTTPS is required outside localhost.                                                         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes for Auth                             | Public                          | Supabase publishable key or legacy anon key. Never use a service-role or secret key here.                                                                                   |
+| `DATABASE_URL`                         | Yes for financial database access        | Server-only secret              | PostgreSQL runtime connection used by Prisma's `pg` adapter.                                                                                                                |
+| `DIRECT_URL`                           | Yes for Prisma migration/status commands | Server-only secret              | Direct PostgreSQL connection used by Prisma CLI.                                                                                                                            |
+| `SHADOW_DATABASE_URL`                  | Optional                                 | Server-only secret              | Separate shadow database for `prisma migrate dev` if the configured role cannot create a temporary database. Never use the main database as the shadow database.            |
+| `APP_URL`                              | Required in production; optional locally | Public origin, not a credential | Origin used to build email confirmation and password recovery callbacks. Local development defaults to `http://localhost:3000`. Production must use the app's HTTPS origin. |
+| `RECURRING_JOB_SECRET`                 | Only for an external scheduler           | Server-only secret              | Bearer credential for `POST /api/cron/recurring`; must be at least 32 characters. No scheduler is configured by this repository.                                            |
+| `GEMINI_API_KEY`                       | Yes to use FinTrack AI                   | Server-only secret              | API key created in Google AI Studio. Never add a `NEXT_PUBLIC_` prefix.                                                                                                     |
+| `GEMINI_MODEL`                         | Yes to use FinTrack AI                   | Server-only configuration       | Gemini text model ID enabled for your project (for example, `gemini-2.5-flash-lite`). Model availability and quotas can change.                                             |
+| `GEMINI_PAID_TIER_CONFIRMED`           | Yes to use FinTrack AI                   | Server-only deployment flag     | Set to `true` only when the Gemini API project has an active Cloud Billing account and uses Paid Services. Unpaid quota is blocked for financial data.                      |
 
 `DATABASE_URL`, `DIRECT_URL`, and `SHADOW_DATABASE_URL` must be PostgreSQL connection URLs. Use the Supabase-provided runtime/pooler URL where suitable for the host and a direct connection for Prisma CLI migrations. Keep passwords URL-encoded as required by the connection URL format. `prisma.config.ts` loads `.env.local` and `.env`; Next.js loads `.env.local` during local development.
 
@@ -366,23 +366,23 @@ npm run start
 
 ## Commands
 
-| Command | Purpose and effects |
-| --- | --- |
-| `npm ci` | Reproducibly installs locked dependencies and runs the Prisma generation `postinstall` hook. |
-| `npm run dev` | Starts Next.js development mode with Webpack. Use `-- --port <port>` to choose another port. |
-| `npm run build` | Creates an optimized Next.js production build. |
-| `npm run start` | Serves a previously built application. |
-| `npm run lint` | Runs ESLint. |
-| `npm run typecheck` | Runs `tsc --noEmit`; does not emit JavaScript. |
-| `npm test` | Runs all `tests/*.test.mjs` files with Node's built-in test runner. |
-| `npm run test:finance` | Runs finance/money and budget-rule tests. |
-| `npm run test:budgets` | Runs budget service/rule tests. |
-| `npm run test:recurring` | Runs recurring schedule rule tests. |
-| `npm run test:reports` | Runs report period, calculation, and CSV tests. |
-| `npm run db:validate` | Validates `prisma/schema.prisma`; does not apply migrations. |
-| `npm run db:generate` | Generates Prisma Client into `generated/prisma/`; does not apply migrations. |
-| `npm run db:status` | Checks migration state against the configured database. Requires Prisma connection configuration. |
-| `npm run db:deploy` | Applies pending committed migrations to the configured database. This changes database schema. Review target and migration files first. |
+| Command                                         | Purpose and effects                                                                                                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                                        | Reproducibly installs locked dependencies and runs the Prisma generation `postinstall` hook.                                                                                                             |
+| `npm run dev`                                   | Starts Next.js development mode with Webpack. Use `-- --port <port>` to choose another port.                                                                                                             |
+| `npm run build`                                 | Creates an optimized Next.js production build.                                                                                                                                                           |
+| `npm run start`                                 | Serves a previously built application.                                                                                                                                                                   |
+| `npm run lint`                                  | Runs ESLint.                                                                                                                                                                                             |
+| `npm run typecheck`                             | Runs `tsc --noEmit`; does not emit JavaScript.                                                                                                                                                           |
+| `npm test`                                      | Runs all `tests/*.test.mjs` files with Node's built-in test runner.                                                                                                                                      |
+| `npm run test:finance`                          | Runs finance/money and budget-rule tests.                                                                                                                                                                |
+| `npm run test:budgets`                          | Runs budget service/rule tests.                                                                                                                                                                          |
+| `npm run test:recurring`                        | Runs recurring schedule rule tests.                                                                                                                                                                      |
+| `npm run test:reports`                          | Runs report period, calculation, and CSV tests.                                                                                                                                                          |
+| `npm run db:validate`                           | Validates `prisma/schema.prisma`; does not apply migrations.                                                                                                                                             |
+| `npm run db:generate`                           | Generates Prisma Client into `generated/prisma/`; does not apply migrations.                                                                                                                             |
+| `npm run db:status`                             | Checks migration state against the configured database. Requires Prisma connection configuration.                                                                                                        |
+| `npm run db:deploy`                             | Applies pending committed migrations to the configured database. This changes database schema. Review target and migration files first.                                                                  |
 | `npm run db:migrate -- --name <migration_name>` | Development workflow that creates a migration from schema changes and applies it. Requires a development database and may require a separate shadow database. Do not use this for production deployment. |
 
 There is no configured seed command, formatter command, database reset command, or dedicated goal/export test script. Savings-goal, export, security-header, and settings rule tests run through `npm test`.
@@ -391,34 +391,34 @@ There is no configured seed command, formatter command, database reset command, 
 
 ### Pages
 
-| Route | Purpose | Access |
-| --- | --- | --- |
-| `/` | Public product landing page. | Public |
-| `/login`, `/register` | Sign-in and registration. | Public; authenticated users are redirected. |
-| `/forgot-password`, `/reset-password` | Request and complete a password reset. | Public request page; reset requires a verified recovery flow. |
-| `/auth/callback` | Completes Supabase PKCE or supported email-token verification and returns to an allowed app path. | Public callback with provider verification material |
-| `/dashboard` | Current-month summary, budgets, recurring expectations, goals, and recent activity. | Authenticated |
-| `/dashboard/transactions` | Searchable/filterable transaction list. | Authenticated |
-| `/dashboard/transactions/new` | Create a transaction. | Authenticated |
-| `/dashboard/transactions/[transactionId]` | Inspect an owned transaction. | Authenticated; ownership checked |
-| `/dashboard/transactions/[transactionId]/edit`, `/delete` | Edit or confirm deletion of an owned transaction. | Authenticated; ownership checked |
-| `/dashboard/categories` | Manage owned transaction categories. | Authenticated |
-| `/dashboard/budgets` | Filtered budget list and spending status. | Authenticated |
-| `/dashboard/budgets/new`, `/dashboard/budgets/[budgetId]`, `/dashboard/budgets/[budgetId]/edit`, `/dashboard/budgets/[budgetId]/delete` | Create, inspect, edit, or confirm deletion of a budget. | Authenticated; ownership checked |
-| `/dashboard/recurring` | Schedules and due occurrences. | Authenticated |
-| `/dashboard/recurring/new`, `/dashboard/recurring/[ruleId]`, `/dashboard/recurring/[ruleId]/edit` | Create, inspect, and edit recurring rules. | Authenticated; ownership checked |
-| `/dashboard/reports` | Financial reports, comparisons, charts, and report CSV link. | Authenticated |
-| `/dashboard/goals` | Filter and view savings goals. | Authenticated |
-| `/dashboard/goals/new`, `/dashboard/goals/[goalId]`, `/dashboard/goals/[goalId]/edit` | Create, inspect, update, and record goal activity. | Authenticated; ownership checked |
-| `/dashboard/profile`, `/dashboard/security`, `/dashboard/settings`, `/dashboard/settings/data` | Profile, password security, preferences information, and exports. | Authenticated |
+| Route                                                                                                                                   | Purpose                                                                                           | Access                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `/`                                                                                                                                     | Public product landing page.                                                                      | Public                                                        |
+| `/login`, `/register`                                                                                                                   | Sign-in and registration.                                                                         | Public; authenticated users are redirected.                   |
+| `/forgot-password`, `/reset-password`                                                                                                   | Request and complete a password reset.                                                            | Public request page; reset requires a verified recovery flow. |
+| `/auth/callback`                                                                                                                        | Completes Supabase PKCE or supported email-token verification and returns to an allowed app path. | Public callback with provider verification material           |
+| `/dashboard`                                                                                                                            | Current-month summary, budgets, recurring expectations, goals, and recent activity.               | Authenticated                                                 |
+| `/dashboard/transactions`                                                                                                               | Searchable/filterable transaction list.                                                           | Authenticated                                                 |
+| `/dashboard/transactions/new`                                                                                                           | Create a transaction.                                                                             | Authenticated                                                 |
+| `/dashboard/transactions/[transactionId]`                                                                                               | Inspect an owned transaction.                                                                     | Authenticated; ownership checked                              |
+| `/dashboard/transactions/[transactionId]/edit`, `/delete`                                                                               | Edit or confirm deletion of an owned transaction.                                                 | Authenticated; ownership checked                              |
+| `/dashboard/categories`                                                                                                                 | Manage owned transaction categories.                                                              | Authenticated                                                 |
+| `/dashboard/budgets`                                                                                                                    | Filtered budget list and spending status.                                                         | Authenticated                                                 |
+| `/dashboard/budgets/new`, `/dashboard/budgets/[budgetId]`, `/dashboard/budgets/[budgetId]/edit`, `/dashboard/budgets/[budgetId]/delete` | Create, inspect, edit, or confirm deletion of a budget.                                           | Authenticated; ownership checked                              |
+| `/dashboard/recurring`                                                                                                                  | Schedules and due occurrences.                                                                    | Authenticated                                                 |
+| `/dashboard/recurring/new`, `/dashboard/recurring/[ruleId]`, `/dashboard/recurring/[ruleId]/edit`                                       | Create, inspect, and edit recurring rules.                                                        | Authenticated; ownership checked                              |
+| `/dashboard/reports`                                                                                                                    | Financial reports, comparisons, charts, and report CSV link.                                      | Authenticated                                                 |
+| `/dashboard/goals`                                                                                                                      | Filter and view savings goals.                                                                    | Authenticated                                                 |
+| `/dashboard/goals/new`, `/dashboard/goals/[goalId]`, `/dashboard/goals/[goalId]/edit`                                                   | Create, inspect, update, and record goal activity.                                                | Authenticated; ownership checked                              |
+| `/dashboard/profile`, `/dashboard/security`, `/dashboard/settings`, `/dashboard/settings/data`                                          | Profile, password security, preferences information, and exports.                                 | Authenticated                                                 |
 
 ### Route Handlers
 
-| Endpoint | Method | Purpose and access |
-| --- | --- | --- |
-| `/api/dashboard/reports/export` | `GET` | Downloads filtered report CSV; requires a verified signed-in user. |
-| `/api/dashboard/settings/export` | `GET` | Downloads personal JSON or allowlisted CSV data; requires a verified signed-in user. |
-| `/api/cron/recurring` | `POST` | Prepares due occurrence rows; requires `Authorization: Bearer <RECURRING_JOB_SECRET>`. Returns 503 if no valid secret is configured. |
+| Endpoint                         | Method | Purpose and access                                                                                                                   |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/api/dashboard/reports/export`  | `GET`  | Downloads filtered report CSV; requires a verified signed-in user.                                                                   |
+| `/api/dashboard/settings/export` | `GET`  | Downloads personal JSON or allowlisted CSV data; requires a verified signed-in user.                                                 |
+| `/api/cron/recurring`            | `POST` | Prepares due occurrence rows; requires `Authorization: Bearer <RECURRING_JOB_SECRET>`. Returns 503 if no valid secret is configured. |
 
 Server Actions are form mutation handlers, not public URL endpoints. Internal `lib/` services are not public routes.
 
