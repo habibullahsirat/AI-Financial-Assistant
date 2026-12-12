@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseChatRequest, parseProviderText, isFinancialQuestion, MAX_MESSAGE_LENGTH } from "../lib/ai/validation.mjs";
+import { hasValidSameOrigin } from "../lib/ai/origin.mjs";
 
 test("AI chat validation accepts bounded conversational turns", () => {
   assert.deepEqual(parseChatRequest({
@@ -37,4 +38,11 @@ test("unrelated questions do not qualify for financial-context retrieval", () =>
   assert.equal(isFinancialQuestion("Tell me a joke"), false);
   assert.equal(isFinancialQuestion("Which category costs the most?"), true);
   assert.equal(isFinancialQuestion("Which one was highest?", [{ role: "user", content: "Analyze my expenses this month" }]), true);
+});
+
+test("AI consent mutations require a matching, valid Origin", () => {
+  assert.equal(hasValidSameOrigin("https://fintrack.example/api/ai/consent", "https://fintrack.example"), true);
+  assert.equal(hasValidSameOrigin("https://fintrack.example/api/ai/consent", "https://attacker.example"), false);
+  assert.equal(hasValidSameOrigin("https://fintrack.example/api/ai/consent", "null"), false);
+  assert.equal(hasValidSameOrigin("https://fintrack.example/api/ai/consent", null), false);
 });

@@ -7,7 +7,6 @@ const REQUEST_LIMIT = 10;
 
 export async function consumeAiChatQuota(userId: string) {
   const prisma = getPrismaClient();
-  await prisma.$executeRaw(Prisma.sql`DELETE FROM public.ai_rate_limit_buckets WHERE user_id = ${userId}::uuid AND window_start < now() - interval '24 hours'`);
   const rows = await prisma.$queryRaw<Array<{ allowed: boolean; retry_after: number }>>(Prisma.sql`
     WITH current_window AS (
       SELECT to_timestamp(floor(extract(epoch FROM now()) / ${WINDOW_SECONDS}) * ${WINDOW_SECONDS}) AS window_start
@@ -23,5 +22,14 @@ export async function consumeAiChatQuota(userId: string) {
       GREATEST(1, CEIL(EXTRACT(EPOCH FROM ((current_window.window_start + interval '15 minutes') - now())))::int) AS retry_after
     FROM current_window
   `);
-  return rows[0] ?? { allowed: false, retry_after: WINDOW_SECONDS };
+  // Cleanup runs only after the atomic quota upsert has decided this request.
+  // A cleanup failure must not fail open or allow another provider call.
+  const quota = rows[0] ?? { allowed: false, retry_after: WINDOW_SECONDS };
+  if (!quota.allowed) return quota;
+  try {
+    await prisma.$executeRaw(Prisma.sql`DELETE FROM public.ai_rate_limit_buckets WHERE user_id = ${userId}::uuid AND window_start < now() - interval '24 hours'`);
+  } catch {
+    // Old buckets are non-authoritative; cleanup failure must not disable quota.
+  }
+  return quota;
 }

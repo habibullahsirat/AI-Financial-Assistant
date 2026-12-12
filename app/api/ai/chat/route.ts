@@ -39,6 +39,15 @@ async function readBoundedBody(request: Request) {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return errorResponse("Please sign in to use FinTrack AI.", 401);
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin)
+        return errorResponse("Invalid request origin.", 403);
+    } catch {
+      return errorResponse("Invalid request origin.", 403);
+    }
+  }
   if ((await cookies()).get(COOKIE)?.value !== "accepted-v1")
     return errorResponse("Review and accept the AI privacy notice before sending a question.", 428);
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json"))

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
+import { hasValidSameOrigin } from "@/lib/ai/origin.mjs";
 
 const COOKIE = "fintrack-ai-privacy-consent";
 const headers = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
+  if (!hasValidSameOrigin(request.url, request.headers.get("origin"))) return NextResponse.json({ error: "Invalid request origin." }, { status: 403, headers });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers });
   let body: unknown;
