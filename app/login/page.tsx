@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { redirectAuthenticatedUser } from "@/lib/auth/session";
 import { ActionForm } from "@/components/auth/action-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { loginAction } from "@/app/actions/auth";
 
 async function LoginContent({ searchParams }: { searchParams: Promise<{ next?: string; status?: string; error?: string }> }) {
+  await connection();
   await redirectAuthenticatedUser();
   const query = await searchParams;
   const message = query.status === "signed-out" ? "You have been signed out." : query.status === "password-updated" ? "Password updated. Sign in with your new password." : query.error ? "That link could not be verified. Request a fresh email link." : undefined;
